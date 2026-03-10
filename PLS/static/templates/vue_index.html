@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人计划管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #409EFF;
+            font-size: 28px;
+        }
+        .menu {
+            margin-bottom: 30px;
+        }
+        .content {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        .submenu {
+            margin: 20px 0;
+        }
+        .plan-item {
+            border: 1px solid #ebeef5;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        .plan-item:hover {
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        }
+        .plan-item h4 {
+            color: #303133;
+            margin-bottom: 10px;
+        }
+        .plan-item p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #606266;
+        }
+        .priority-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .priority-high {
+            background-color: #f56c6c;
+            color: white;
+        }
+        .priority-medium {
+            background-color: #e6a23c;
+            color: white;
+        }
+        .priority-low {
+            background-color: #67c23a;
+            color: white;
+        }
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-not-started {
+            background-color: #909399;
+            color: white;
+        }
+        .status-in-progress {
+            background-color: #409EFF;
+            color: white;
+        }
+        .status-completed {
+            background-color: #67c23a;
+            color: white;
+        }
+        .reminder-item {
+            background-color: #fdf6ec;
+            border: 1px solid #fcebb6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .reminder-item h4 {
+            color: #e6a23c;
+            margin-bottom: 5px;
+        }
+        .reminder-item p {
+            color: #e6a23c;
+            font-size: 14px;
+        }
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card h3 {
+            color: #303133;
+            margin-bottom: 15px;
+        }
+        .stat-item {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <div class="header">
+                <h1>个人计划管理系统</h1>
+            </div>
+            
+            <!-- 主菜单 -->
+            <el-menu :default-active="activeMenu" mode="horizontal" class="menu" @select="handleMenuSelect">
+                <el-menu-item index="basic-info">计划基本信息管理</el-menu-item>
+                <el-menu-item index="execution-info">计划执行信息管理</el-menu-item>
+                <el-menu-item index="stats">计划完成情况统计</el-menu-item>
+                <el-menu-item index="reminders">计划时间提醒</el-menu-item>
+                <el-menu-item index="settings">
+                    <el-button type="info" @click="requestNotificationPermission">请求通知权限</el-button>
+                </el-menu-item>
+            </el-menu>
+            
+            <!-- 计划基本信息管理 -->
+            <div v-if="activeMenu === 'basic-info'" class="content">
+                <h2>计划基本信息管理</h2>
+                
+                <!-- 子菜单 -->
+                <el-tabs v-model="activeSubMenu" class="submenu">
+                    <el-tab-pane label="添加计划" name="add-plan">
+                        <el-form :model="newPlan" label-width="100px" @submit.prevent="addPlan">
+                            <el-form-item label="计划名称">
+                                <el-input v-model="newPlan.name" placeholder="请输入计划名称" required></el-input>
+                            </el-form-item>
+                            <el-form-item label="计划类型">
+                                <el-input v-model="newPlan.plan_type" placeholder="请输入计划类型" required></el-input>
+                            </el-form-item>
+                            <el-form-item label="计划内容">
+                                <el-input type="textarea" v-model="newPlan.content" placeholder="请输入计划内容" required></el-input>
+                            </el-form-item>
+                            <el-form-item label="开始时间">
+                                <el-date-picker v-model="newPlan.start_time" type="datetime" placeholder="选择开始时间" style="width: 100%;" required></el-date-picker>
+                            </el-form-item>
+                            <el-form-item label="截止时间">
+                                <el-date-picker v-model="newPlan.end_time" type="datetime" placeholder="选择截止时间" style="width: 100%;" required></el-date-picker>
+                            </el-form-item>
+                            <el-form-item label="优先级">
+                                <el-select v-model="newPlan.priority" placeholder="选择优先级" required>
+                                    <el-option label="高" value="高"></el-option>
+                                    <el-option label="中" value="中"></el-option>
+                                    <el-option label="低" value="低"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="提醒条件">
+                                <el-select v-model="newPlan.reminder_condition_type" placeholder="选择提醒条件类型" required>
+                                    <el-option label="剩余时间百分比" value="percentage"></el-option>
+                                    <el-option label="剩余时间(分钟)" value="minutes"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="触发值" :rules="triggerValueRules">
+                                <el-select v-if="newPlan.reminder_condition_type === 'percentage'" v-model="newPlan.reminder_value" placeholder="选择剩余时间百分比" required>
+                                    <el-option v-for="value in [1, 5, 10, 20, 30, 40, 50]" :key="value" :label="value + '%'" :value="value"></el-option>
+                                </el-select>
+                                <el-input v-else type="number" v-model="newPlan.reminder_value" placeholder="输入剩余时间(分钟)" required></el-input>
+                                <el-button v-if="newPlan.reminder_condition_type === 'minutes' && newPlan.start_time && newPlan.end_time" @click="calculateMaxTime" type="info" size="small" style="margin-left: 10px;">计算最大时间</el-button>
+                                <el-alert v-if="timeAlertVisible" :title="timeAlertMessage" type="info" style="margin-top: 10px;"></el-alert>
+                            </el-form-item>
+                            <el-form-item>
+                                <el-button type="primary" native-type="submit">添加计划</el-button>
+                            </el-form-item>
+                        </el-form>
+                    </el-tab-pane>
+                    
+                    <el-tab-pane label="查看计划列表" name="list-plans">
+                        <div v-if="plans.length === 0" class="empty-state">
+                            <el-empty description="暂无计划"></el-empty>
+                        </div>
+                        <div v-else v-for="plan in plans" :key="plan.plan_id" class="plan-item">
+                            <h4>ID: [[ plan.plan_id ]] - [[ plan.name ]]</h4>
+                            <p>类型: [[ plan.plan_type ]]</p>
+                            <p>内容: [[ plan.content ]]</p>
+                            <p>开始时间: [[ plan.start_time ]]</p>
+                            <p>截止时间: [[ plan.end_time ]]</p>
+                            <p>
+                                优先级: 
+                                <span :class="['priority-tag', 'priority-' + (plan.priority === '高' ? 'high' : plan.priority === '中' ? 'medium' : 'low')]">
+                                    [[ plan.priority ]]
+                                </span>
+                                状态: 
+                                <span :class="['status-tag', 'status-' + (plan.status === '未开始' ? 'not-started' : plan.status === '进行中' ? 'in-progress' : 'completed')]">
+                                    [[ plan.status ]]
+                                </span>
+                            </p>
+                            <p>触发条件: [[ plan.reminder_condition_type === 'percentage' ? '剩余时间百分比' : '剩余时间(分钟)' ]] [[ plan.reminder_value ]][[ plan.reminder_condition_type === 'percentage' ? '%' : '分钟' ]]</p>
+                        </div>
+                    </el-tab-pane>
+                    
+                    <el-tab-pane label="搜索计划" name="search-plans">
+                        <el-input v-model="viewPlanId" placeholder="输入计划ID" style="width: 200px; margin-right: 10px;"></el-input>
+                        <el-input v-model="searchKeyword" placeholder="输入关键字" style="width: 300px; margin-right: 10px;"></el-input>
+                        <el-button type="primary" @click="searchPlans">搜索</el-button>
+                        <div v-if="searchResults.length === 0" class="empty-state" style="margin-top: 20px;">
+                            <el-empty description="未找到匹配的计划"></el-empty>
+                        </div>
+                        <div v-else v-for="plan in searchResults" :key="plan.plan_id" class="plan-item" style="margin-top: 20px;">
+                            <h4>ID: [[ plan.plan_id ]] - [[ plan.name ]]</h4>
+                            <p>类型: [[ plan.plan_type ]]</p>
+                            <p>内容: [[ plan.content ]]</p>
+                            <p>开始时间: [[ plan.start_time ]]</p>
+                            <p>截止时间: [[ plan.end_time ]]</p>
+                            <p>
+                                优先级: 
+                                <span :class="['priority-tag', 'priority-' + (plan.priority === '高' ? 'high' : plan.priority === '中' ? 'medium' : 'low')]">
+                                    [[ plan.priority ]]
+                                </span>
+                                状态: 
+                                <span :class="['status-tag', 'status-' + (plan.status === '未开始' ? 'not-started' : plan.status === '进行中' ? 'in-progress' : 'completed')]">
+                                    [[ plan.status ]]
+                                </span>
+                            </p>
+                            <p>触发条件: [[ plan.reminder_condition_type === 'percentage' ? '剩余时间百分比' : '剩余时间(分钟)' ]] [[ plan.reminder_value ]][[ plan.reminder_condition_type === 'percentage' ? '%' : '分钟' ]]</p>
+                        </div>
+                    </el-tab-pane>
+                    
+                    <el-tab-pane label="排序计划" name="sort-plans">
+                        <el-button type="primary" @click="sortPlansByPriority" style="margin-right: 10px;">按优先级排序</el-button>
+                        <el-button type="primary" @click="sortPlansByDeadline" style="margin-right: 10px;">按截止时间排序</el-button>
+                        <el-button type="primary" @click="sortPlansByCompleted" style="margin-right: 10px;">已完成计划</el-button>
+                        <el-button type="primary" @click="sortPlansByNotCompleted">未完成计划</el-button>
+                        <div v-if="sortedPlans.length === 0" class="empty-state" style="margin-top: 20px;">
+                            <el-empty description="暂无计划"></el-empty>
+                        </div>
+                        <div v-else v-for="plan in sortedPlans" :key="plan.plan_id" class="plan-item" style="margin-top: 20px;">
+                            <h4>ID: [[ plan.plan_id ]] - [[ plan.name ]]</h4>
+                            <p>类型: [[ plan.plan_type ]]</p>
+                            <p>内容: [[ plan.content ]]</p>
+                            <p>开始时间: [[ plan.start_time ]]</p>
+                            <p>截止时间: [[ plan.end_time ]]</p>
+                            <p>
+                                优先级: 
+                                <span :class="['priority-tag', 'priority-' + (plan.priority === '高' ? 'high' : plan.priority === '中' ? 'medium' : 'low')]">
+                                    [[ plan.priority ]]
+                                </span>
+                                状态: 
+                                <span :class="['status-tag', 'status-' + (plan.status === '未开始' ? 'not-started' : plan.status === '进行中' ? 'in-progress' : 'completed')]">
+                                    [[ plan.status ]]
+                                </span>
+                            </p>
+                            <p>触发条件: [[ plan.reminder_condition_type === 'percentage' ? '剩余时间百分比' : '剩余时间(分钟)' ]] [[ plan.reminder_value ]][[ plan.reminder_condition_type === 'percentage' ? '%' : '分钟' ]]</p>
+                        </div>
+                    </el-tab-pane>
+                </el-tabs>
+            </div>
+            
+            <!-- 计划执行信息管理 -->
+            <div v-if="activeMenu === 'execution-info'" class="content">
+                <h2>计划执行信息管理</h2>
+                
+                <!-- 子菜单 -->
+                <el-tabs v-model="activeSubMenu" class="submenu">
+                    <el-tab-pane label="修改计划" name="update-plan">
+                        <el-input v-model="updatePlanId" placeholder="输入计划ID" style="width: 300px; margin-bottom: 20px;"></el-input>
+                        <el-button type="primary" @click="loadPlanForUpdate">加载计划</el-button>
+                        <el-form :model="updatePlan" label-width="100px" @submit.prevent="updatePlanInfo" style="margin-top: 20px;">
+                            <el-form-item label="计划名称">
+                                <el-input v-model="updatePlan.name" placeholder="请输入计划名称"></el-input>
+                            </el-form-item>
+                            <el-form-item label="计划类型">
+                                <el-input v-model="updatePlan.plan_type" placeholder="请输入计划类型"></el-input>
+                            </el-form-item>
+                            <el-form-item label="计划内容">
+                                <el-input type="textarea" v-model="updatePlan.content" placeholder="请输入计划内容"></el-input>
+                            </el-form-item>
+                            <el-form-item label="开始时间">
+                                <el-date-picker v-model="updatePlan.start_time" type="datetime" placeholder="选择开始时间" style="width: 100%;"></el-date-picker>
+                            </el-form-item>
+                            <el-form-item label="截止时间">
+                                <el-date-picker v-model="updatePlan.end_time" type="datetime" placeholder="选择截止时间" style="width: 100%;"></el-date-picker>
+                            </el-form-item>
+                            <el-form-item label="优先级">
+                                <el-select v-model="updatePlan.priority" placeholder="选择优先级">
+                                    <el-option label="高" value="高"></el-option>
+                                    <el-option label="中" value="中"></el-option>
+                                    <el-option label="低" value="低"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="提醒条件">
+                                <el-select v-model="updatePlan.reminder_condition_type" placeholder="选择提醒条件类型" required>
+                                    <el-option label="剩余时间百分比" value="percentage"></el-option>
+                                    <el-option label="剩余时间(分钟)" value="minutes"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="触发值" :rules="updateTriggerValueRules">
+                                <el-select v-if="updatePlan.reminder_condition_type === 'percentage'" v-model="updatePlan.reminder_value" placeholder="选择剩余时间百分比" required>
+                                    <el-option v-for="value in [1, 5, 10, 20, 30, 40, 50]" :key="value" :label="value + '%'" :value="value"></el-option>
+                                </el-select>
+                                <el-input v-else type="number" v-model="updatePlan.reminder_value" placeholder="输入剩余时间(分钟)" required></el-input>
+                                <el-button v-if="updatePlan.reminder_condition_type === 'minutes' && updatePlan.start_time && updatePlan.end_time" @click="calculateUpdateMaxTime" type="info" size="small" style="margin-left: 10px;">计算最大时间</el-button>
+                                <el-alert v-if="updateTimeAlertVisible" :title="updateTimeAlertMessage" type="info" style="margin-top: 10px;"></el-alert>
+                            </el-form-item>
+                            <el-form-item>
+                                <el-button type="primary" native-type="submit">更新计划</el-button>
+                            </el-form-item>
+                        </el-form>
+                    </el-tab-pane>
+                    
+                    <el-tab-pane label="查看计划详情" name="view-plan">
+                        <el-input v-model="viewPlanId" placeholder="输入计划ID" style="width: 300px; margin-right: 10px;"></el-input>
+                        <el-input v-model="searchKeyword" placeholder="输入关键字" style="width: 300px; margin-right: 10px;"></el-input>
+                        <el-button type="primary" @click="viewPlan">查看计划</el-button>
+                        <div v-if="viewPlanInfo" class="plan-item" style="margin-top: 20px;">
+                            <h4>ID: [[ viewPlanInfo.plan_id ]] - [[ viewPlanInfo.name ]]</h4>
+                            <p>类型: [[ viewPlanInfo.plan_type ]]</p>
+                            <p>内容: [[ viewPlanInfo.content ]]</p>
+                            <p>开始时间: [[ viewPlanInfo.start_time ]]</p>
+                            <p>截止时间: [[ viewPlanInfo.end_time ]]</p>
+                            <p>
+                                优先级: 
+                                <span :class="['priority-tag', 'priority-' + (viewPlanInfo.priority === '高' ? 'high' : viewPlanInfo.priority === '中' ? 'medium' : 'low')]">
+                                    [[ viewPlanInfo.priority ]]
+                                </span>
+                                状态: 
+                                <span :class="['status-tag', 'status-' + (viewPlanInfo.status === '未开始' ? 'not-started' : viewPlanInfo.status === '进行中' ? 'in-progress' : 'completed')]">
+                                    [[ viewPlanInfo.status ]]
+                                </span>
+                            </p>
+                            <p>触发条件: [[ viewPlanInfo.reminder_condition_type === 'percentage' ? '剩余时间百分比' : '剩余时间(分钟)' ]] [[ viewPlanInfo.reminder_value ]][[ viewPlanInfo.reminder_condition_type === 'percentage' ? '%' : '分钟' ]]</p>
+                            <div style="margin-top: 15px;">
+                                <el-button type="danger" @click="deletePlan(viewPlanInfo.plan_id)">删除计划</el-button>
+                            </div>
+                        </div>
+                        <el-alert v-if="deleteMessage" :title="deleteMessage" :type="deleteMessageType" style="margin-top: 20px;"></el-alert>
+                    </el-tab-pane>
+                </el-tabs>
+            </div>
+            
+            <!-- 计划完成情况统计 -->
+            <div v-if="activeMenu === 'stats'" class="content">
+                <h2>计划完成情况统计</h2>
+                <div class="stat-card">
+                    <h3>统计信息</h3>
+                    <div class="stat-item">总计划数: [[ stats.total ]]</div>
+                    <div class="stat-item">已完成计划数: [[ stats.completed ]]</div>
+                    <div class="stat-item">完成率: [[ stats.completion_rate.toFixed(2) ]]%</div>
+                </div>
+            </div>
+            
+            <!-- 计划时间提醒 -->
+            <div v-if="activeMenu === 'reminders'" class="content">
+                <h2>计划时间提醒</h2>
+                <el-button type="danger" @click="clearAllReminders" style="margin-bottom: 20px;">一键清除提醒</el-button>
+                <div v-if="reminders.length === 0">
+                    <el-empty description="暂无提醒"></el-empty>
+                </div>
+                <div v-else v-for="(reminder, index) in reminders" :key="index" class="reminder-item">
+                    <h4>[[ reminder.plan.name ]] - [[ reminder.message ]]</h4>
+                    <p>截止时间: [[ reminder.plan.end_time ]]</p>
+                    <p>优先级: [[ reminder.plan.priority ]]</p>
+                    <p>状态: [[ reminder.plan.status ]]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.full.min.js"></script>
+    <script>
+        const { createApp } = Vue;
+        
+        createApp({
+            delimiters: ['[[', ']]'],
+            data() {
+                return {
+                    activeMenu: 'basic-info',
+                    activeSubMenu: 'add-plan',
+                    plans: [],
+                    newPlan: {
+                        name: '',
+                        plan_type: '',
+                        content: '',
+                        start_time: '',
+                        end_time: '',
+                        priority: '',
+                        reminder_condition_type: '',
+                        reminder_value: ''
+                    },
+                    triggerValueRules: [],
+                    searchKeyword: '',
+                    searchResults: [],
+                    sortedPlans: [],
+                    updatePlanId: '',
+                    updatePlan: {
+                        name: '',
+                        plan_type: '',
+                        content: '',
+                        start_time: '',
+                        end_time: '',
+                        priority: '',
+                        reminder_condition_type: '',
+                        reminder_value: ''
+                    },
+                    updateTriggerValueRules: [],
+                    updateTimeAlertVisible: false,
+                    updateTimeAlertMessage: '',
+                    deleteMessage: '',
+                    deleteMessageType: 'success',
+                    viewPlanId: '',
+                    viewPlanInfo: null,
+                    stats: {
+                        total: 0,
+                        completed: 0,
+                        completion_rate: 0
+                    },
+                    reminders: [],
+                    timeAlertVisible: false,
+                    timeAlertMessage: ''
+                };
+            },
+            mounted() {
+                console.log('页面加载完成，初始化应用...');
+                this.loadPlans();
+                this.loadStats();
+                this.loadReminders();
+                
+                // 定时检查提醒和更新计划状态
+                console.log('设置定时检查...');
+                this.reminderCheckInterval = setInterval(() => {
+                    console.log('执行定时检查...');
+                    this.checkReminders();
+                    this.loadPlans(); // 定期更新计划状态
+                }, 5000); // 每5秒检查一次
+                
+                // 立即检查提醒
+                this.checkReminders();
+            },
+            beforeUnmount() {
+                // 清除定时检查
+                if (this.reminderCheckInterval) {
+                    clearInterval(this.reminderCheckInterval);
+                }
+            },
+            watch: {
+                'newPlan.reminder_condition_type': function() {
+                    // 当提醒条件类型变化时，更新触发值验证规则
+                    console.log('提醒条件类型变化:', this.newPlan.reminder_condition_type);
+                },
+                'updatePlan.reminder_condition_type': function() {
+                    // 当更新计划的提醒条件类型变化时，更新触发值验证规则
+                    console.log('更新计划提醒条件类型变化:', this.updatePlan.reminder_condition_type);
+                }
+            },
+            methods: {
+                updateTriggerValueRules() {
+                    if (this.newPlan.reminder_condition_type === 'percentage') {
+                        // 剩余时间百分比：1-50之间
+                        this.triggerValueRules = [
+                            { required: true, message: '请选择触发值', trigger: 'change' }
+                        ];
+                    } else if (this.newPlan.reminder_condition_type === 'minutes') {
+                        // 剩余时间(分钟)：正数且不超过计划总时长
+                        this.triggerValueRules = [
+                            { required: true, message: '请输入触发值', trigger: 'blur' },
+                            { type: 'number', min: 1, message: '触发值必须为正数', trigger: 'blur' },
+                            {
+                                validator: (rule, value, callback) => {
+                                    if (this.newPlan.start_time && this.newPlan.end_time) {
+                                        const startTime = new Date(this.newPlan.start_time);
+                                        const endTime = new Date(this.newPlan.end_time);
+                                        const totalMinutes = Math.floor((endTime - startTime) / (1000 * 60));
+                                        if (value > totalMinutes) {
+                                            callback(new Error(`触发值不能超过计划总时长 ${totalMinutes} 分钟`));
+                                        } else {
+                                            callback();
+                                        }
+                                    } else {
+                                        callback();
+                                    }
+                                },
+                                trigger: 'blur'
+                            }
+                        ];
+                    } else {
+                        // 默认规则
+                        this.triggerValueRules = [
+                            { required: true, message: '请输入触发值', trigger: 'blur' }
+                        ];
+                    }
+                },
+                updateUpdateTriggerValueRules() {
+                    if (this.updatePlan.reminder_condition_type === 'percentage') {
+                        // 剩余时间百分比：1-50之间
+                        this.updateTriggerValueRules = [
+                            { required: true, message: '请选择触发值', trigger: 'change' }
+                        ];
+                    } else if (this.updatePlan.reminder_condition_type === 'minutes') {
+                        // 剩余时间(分钟)：正数且不超过计划总时长
+                        this.updateTriggerValueRules = [
+                            { required: true, message: '请输入触发值', trigger: 'blur' },
+                            { type: 'number', min: 1, message: '触发值必须为正数', trigger: 'blur' },
+                            {
+                                validator: (rule, value, callback) => {
+                                    if (this.updatePlan.start_time && this.updatePlan.end_time) {
+                                        const startTime = new Date(this.updatePlan.start_time);
+                                        const endTime = new Date(this.updatePlan.end_time);
+                                        const totalMinutes = Math.floor((endTime - startTime) / (1000 * 60));
+                                        if (value > totalMinutes) {
+                                            callback(new Error(`触发值不能超过计划总时长 ${totalMinutes} 分钟`));
+                                        } else {
+                                            callback();
+                                        }
+                                    } else {
+                                        callback();
+                                    }
+                                },
+                                trigger: 'blur'
+                            }
+                        ];
+                    } else {
+                        // 默认规则
+                        this.updateTriggerValueRules = [
+                            { required: true, message: '请输入触发值', trigger: 'blur' }
+                        ];
+                    }
+                },
+                calculateUpdateMaxTime() {
+                    if (this.updatePlan.start_time && this.updatePlan.end_time) {
+                        const startTime = new Date(this.updatePlan.start_time);
+                        const endTime = new Date(this.updatePlan.end_time);
+                        const totalMinutes = Math.floor((endTime - startTime) / (1000 * 60));
+                        this.updateTimeAlertMessage = `计划总时长为 ${totalMinutes} 分钟，触发值不能超过此值`;
+                        this.updateTimeAlertVisible = true;
+                    }
+                },
+                // 请求通知权限
+                requestNotificationPermission() {
+                    if ('Notification' in window) {
+                        console.log('请求通知权限...');
+                        Notification.requestPermission().then(permission => {
+                            console.log('通知权限状态:', permission);
+                            if (permission === 'granted') {
+                                console.log('通知权限已授予');
+                                this.$message.success('通知权限已授予');
+                            } else {
+                                console.log('通知权限被拒绝或未授予');
+                                this.$message.warning('通知权限被拒绝，无法发送系统通知');
+                            }
+                        }).catch(error => {
+                            console.error('请求通知权限失败:', error);
+                            this.$message.error('请求通知权限失败');
+                        });
+                    } else {
+                        console.log('浏览器不支持通知');
+                        this.$message.warning('浏览器不支持通知');
+                    }
+                },
+                async checkReminders() {
+                    try {
+                        console.log('检查提醒...');
+                        const response = await fetch('/api/reminders');
+                        console.log('响应状态:', response.status);
+                        const data = await response.json();
+                        console.log('提醒数据:', data);
+                        if (data.length > 0) {
+                            console.log('发现', data.length, '个提醒');
+                            // 显示弹窗提醒
+                            data.forEach(reminder => {
+                                console.log('显示提醒:', reminder);
+                                // 显示Element Plus弹窗
+                                console.log('显示Element Plus弹窗');
+                                this.$notify({
+                                    title: '计划提醒',
+                                    message: `${reminder.plan.name} - ${reminder.message}`,
+                                    type: 'warning',
+                                    duration: 10000, // 10秒后消失
+                                    showClose: true // 显示关闭按钮，允许手动确认
+                                });
+                                
+                                // 尝试显示系统通知
+                                if ('Notification' in window) {
+                                    console.log('尝试显示系统通知');
+                                    // 请求通知权限
+                                    if (Notification.permission === 'granted') {
+                                        console.log('通知权限已授予，创建通知');
+                                        // 创建并显示通知
+                                        new Notification('计划提醒', {
+                                            body: `${reminder.plan.name} - ${reminder.message}`,
+                                            icon: 'https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css' // 可以替换为实际的图标
+                                        });
+                                    } else if (Notification.permission !== 'denied') {
+                                        console.log('通知权限未授予，请求权限');
+                                        // 请求权限
+                                        Notification.requestPermission().then(permission => {
+                                            console.log('通知权限请求结果:', permission);
+                                            if (permission === 'granted') {
+                                                new Notification('计划提醒', {
+                                                    body: `${reminder.plan.name} - ${reminder.message}`,
+                                                    icon: 'https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css'
+                                                });
+                                            }
+                                        });
+                                    } else {
+                                        console.log('通知权限被拒绝');
+                                    }
+                                } else {
+                                    console.log('浏览器不支持通知');
+                                }
+                            });
+                            // 重新加载提醒列表
+                            console.log('重新加载提醒列表');
+                            this.loadReminders();
+                        } else {
+                            console.log('没有提醒');
+                        }
+                    } catch (error) {
+                        console.error('检查提醒失败:', error);
+                    }
+                },
+                handleMenuSelect(key) {
+                    // 忽略settings菜单项，因为它只是一个按钮
+                    if (key !== 'settings') {
+                        this.activeMenu = key;
+                        if (key === 'stats') {
+                            this.loadStats();
+                        } else if (key === 'reminders') {
+                            this.loadReminders();
+                        }
+                    }
+                },
+                async loadPlans() {
+                    try {
+                        console.log('开始加载计划...');
+                        const response = await fetch('/api/plans');
+                        console.log('加载计划响应状态:', response.status);
+                        const data = await response.json();
+                        console.log('加载计划数据:', data);
+                        this.plans = data;
+                        console.log('计划加载完成');
+                    } catch (error) {
+                        console.error('加载计划失败:', error);
+                        this.$message.error('加载计划失败');
+                    }
+                },
+                async addPlan() {
+                    try {
+                        const response = await fetch('/api/plans', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                name: this.newPlan.name,
+                                plan_type: this.newPlan.plan_type,
+                                content: this.newPlan.content,
+                                start_time: this.newPlan.start_time ? this.formatDateTime(this.newPlan.start_time) : '',
+                                end_time: this.newPlan.end_time ? this.formatDateTime(this.newPlan.end_time) : '',
+                                priority: this.newPlan.priority,
+                                status: '未开始', // 状态默认为未开始，根据实际情况自动标记
+                                reminder_type: '弹窗提醒', // 统一使用弹窗提醒
+                                reminder_condition_type: this.newPlan.reminder_condition_type,
+                                reminder_value: Number(this.newPlan.reminder_value)
+                            })
+                        });
+                        const data = await response.json();
+                        this.$message.success(data.message);
+                        if (data.message === '计划添加成功') {
+                            this.newPlan = {
+                                name: '',
+                                plan_type: '',
+                                content: '',
+                                start_time: '',
+                                end_time: '',
+                                priority: '',
+                                reminder_condition_type: '',
+                                reminder_value: ''
+                            };
+                            this.loadPlans();
+                        }
+                    } catch (error) {
+                        console.error('添加计划失败:', error);
+                        this.$message.error('添加计划失败');
+                    }
+                },
+                async searchPlans() {
+                    try {
+                        if (this.viewPlanId) {
+                            // 根据ID查询
+                            const response = await fetch('/api/plans');
+                            const data = await response.json();
+                            const plan = data.find(p => p.plan_id == this.viewPlanId);
+                            this.searchResults = plan ? [plan] : [];
+                        } else if (this.searchKeyword) {
+                            // 根据关键字查询
+                            const response = await fetch(`/api/plans/search?keyword=${this.searchKeyword}`);
+                            const data = await response.json();
+                            this.searchResults = data;
+                        } else {
+                            // 两者都未输入，提示用户
+                            this.$message.error('请输入计划ID或关键字');
+                            this.searchResults = [];
+                        }
+                    } catch (error) {
+                        console.error('搜索计划失败:', error);
+                        this.$message.error('搜索计划失败');
+                    }
+                },
+                async sortPlansByPriority() {
+                    try {
+                        const response = await fetch('/api/plans/sort/priority');
+                        const data = await response.json();
+                        this.sortedPlans = data;
+                    } catch (error) {
+                        console.error('排序计划失败:', error);
+                        this.$message.error('排序计划失败');
+                    }
+                },
+                async sortPlansByDeadline() {
+                    try {
+                        const response = await fetch('/api/plans/sort/deadline');
+                        const data = await response.json();
+                        this.sortedPlans = data;
+                    } catch (error) {
+                        console.error('排序计划失败:', error);
+                        this.$message.error('排序计划失败');
+                    }
+                },
+                sortPlansByCompleted() {
+                    // 筛选已完成的计划，并按ID排序
+                    this.sortedPlans = this.plans
+                        .filter(plan => plan.status === '已完成')
+                        .sort((a, b) => a.plan_id - b.plan_id);
+                },
+                sortPlansByNotCompleted() {
+                    // 筛选未完成的计划（未开始和进行中），并按ID排序
+                    this.sortedPlans = this.plans
+                        .filter(plan => plan.status === '未开始' || plan.status === '进行中')
+                        .sort((a, b) => a.plan_id - b.plan_id);
+                },
+                async loadPlanForUpdate() {
+                    try {
+                        const response = await fetch('/api/plans');
+                        const data = await response.json();
+                        const plan = data.find(p => p.plan_id == this.updatePlanId);
+                        if (plan) {
+                            this.updatePlan = {
+                                name: plan.name,
+                                plan_type: plan.plan_type,
+                                content: plan.content,
+                                start_time: new Date(plan.start_time),
+                                end_time: new Date(plan.end_time),
+                                priority: plan.priority,
+                                reminder_condition_type: plan.reminder_condition_type,
+                                reminder_value: plan.reminder_value
+                            };
+                            // 初始化触发值验证规则
+                            this.updateUpdateTriggerValueRules();
+                        } else {
+                            this.$message.error('未找到该计划');
+                        }
+                    } catch (error) {
+                        console.error('加载计划失败:', error);
+                        this.$message.error('加载计划失败');
+                    }
+                },
+                async updatePlanInfo() {
+                    try {
+                        const updateData = {};
+                        if (this.updatePlan.name) updateData.name = this.updatePlan.name;
+                        if (this.updatePlan.plan_type) updateData.plan_type = this.updatePlan.plan_type;
+                        if (this.updatePlan.content) updateData.content = this.updatePlan.content;
+                        if (this.updatePlan.start_time) updateData.start_time = this.formatDateTime(this.updatePlan.start_time);
+                        if (this.updatePlan.end_time) updateData.end_time = this.formatDateTime(this.updatePlan.end_time);
+                        if (this.updatePlan.priority) updateData.priority = this.updatePlan.priority;
+                        if (this.updatePlan.reminder_condition_type) updateData.reminder_condition_type = this.updatePlan.reminder_condition_type;
+                        if (this.updatePlan.reminder_value) updateData.reminder_value = Number(this.updatePlan.reminder_value);
+                        
+                        const response = await fetch(`/api/plans/${this.updatePlanId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(updateData)
+                        });
+                        const data = await response.json();
+                        this.$message.success(data.message);
+                        if (data.message === '计划更新成功') {
+                            this.updatePlan = {
+                                name: '',
+                                plan_type: '',
+                                content: '',
+                                start_time: '',
+                                end_time: '',
+                                priority: '',
+                                reminder_condition_type: '',
+                                reminder_value: ''
+                            };
+                            this.updatePlanId = '';
+                            this.loadPlans();
+                        }
+                    } catch (error) {
+                        console.error('更新计划失败:', error);
+                        this.$message.error('更新计划失败');
+                    }
+                },
+                async deletePlan(planId) {
+                    try {
+                        const response = await fetch(`/api/plans/${planId}`, {
+                            method: 'DELETE'
+                        });
+                        const data = await response.json();
+                        this.deleteMessage = data.message;
+                        this.deleteMessageType = data.message === '计划删除成功' ? 'success' : 'error';
+                        if (data.message === '计划删除成功') {
+                            this.viewPlanInfo = null;
+                            this.loadPlans();
+                        }
+                    } catch (error) {
+                        console.error('删除计划失败:', error);
+                        this.deleteMessage = '删除计划失败';
+                        this.deleteMessageType = 'error';
+                    }
+                },
+                async viewPlan() {
+                    try {
+                        if (this.viewPlanId) {
+                            // 根据ID查询
+                            const response = await fetch('/api/plans');
+                            const data = await response.json();
+                            const plan = data.find(p => p.plan_id == this.viewPlanId);
+                            if (plan) {
+                                this.viewPlanInfo = plan;
+                            } else {
+                                this.$message.error('未找到该计划');
+                                this.viewPlanInfo = null;
+                            }
+                        } else if (this.searchKeyword) {
+                            // 根据关键字查询
+                            const response = await fetch(`/api/plans/search?keyword=${this.searchKeyword}`);
+                            const data = await response.json();
+                            if (data.length > 0) {
+                                this.viewPlanInfo = data[0];
+                            } else {
+                                this.$message.error('未找到匹配的计划');
+                                this.viewPlanInfo = null;
+                            }
+                        } else {
+                            this.$message.error('请输入计划ID或关键字');
+                        }
+                    } catch (error) {
+                        console.error('查看计划失败:', error);
+                        this.$message.error('查看计划失败');
+                    }
+                },
+                async loadStats() {
+                    try {
+                        const response = await fetch('/api/stats');
+                        const data = await response.json();
+                        this.stats = data;
+                    } catch (error) {
+                        console.error('加载统计信息失败:', error);
+                    }
+                },
+                async loadReminders() {
+                    try {
+                        const response = await fetch('/api/reminders');
+                        const data = await response.json();
+                        this.reminders = data;
+                    } catch (error) {
+                        console.error('加载提醒信息失败:', error);
+                    }
+                },
+                async clearAllReminders() {
+                    try {
+                        console.log('清除所有提醒...');
+                        const response = await fetch('/api/reminders/clear', {
+                            method: 'POST'
+                        });
+                        const data = await response.json();
+                        console.log('清除提醒响应:', data);
+                        if (data.message === '提醒清除成功') {
+                            this.$message.success('提醒清除成功');
+                            this.loadReminders();
+                        }
+                    } catch (error) {
+                        console.error('清除提醒失败:', error);
+                        this.$message.error('清除提醒失败');
+                    }
+                },
+                calculateMaxTime() {
+                    if (this.newPlan.start_time && this.newPlan.end_time) {
+                        const startTime = new Date(this.newPlan.start_time);
+                        const endTime = new Date(this.newPlan.end_time);
+                        const totalMinutes = Math.floor((endTime - startTime) / (1000 * 60));
+                        this.timeAlertMessage = `计划总时长为 ${totalMinutes} 分钟，触发值不能超过此值`;
+                        this.timeAlertVisible = true;
+                    }
+                },
+                formatDateTime(date) {
+                    const d = new Date(date);
+                    const year = d.getFullYear();
+                    const month = String(d.getMonth() + 1).padStart(2, '0');
+                    const day = String(d.getDate()).padStart(2, '0');
+                    const hours = String(d.getHours()).padStart(2, '0');
+                    const minutes = String(d.getMinutes()).padStart(2, '0');
+                    const seconds = String(d.getSeconds()).padStart(2, '0');
+                    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+                }
+            }
+        }).use(ElementPlus).mount('#app');
+    </script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人计划管理系统 - 项目框架图和流程图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        .content {
+            padding: 40px;
+        }
+        .diagram-section {
+            margin-bottom: 50px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            border-left: 5px solid #4CAF50;
+        }
+        .diagram-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .mermaid {
+            text-align: center;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        .description {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .tech-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        .tech-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            border-color: #4CAF50;
+        }
+        .tech-item h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .tech-item p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>个人计划管理系统</h1>
+            <p>项目框架图和流程图设计文档</p>
+        </div>
+        
+        <div class="content">
+            <!-- 技术栈说明 -->
+            <div class="diagram-section">
+                <div class="diagram-title">🛠️ 技术栈</div>
+                <div class="tech-stack">
+                    <div class="tech-item">
+                        <h4>后端</h4>
+                        <p>Python + Flask</p>
+                    </div>
+                    <div class="tech-item">
+                        <h4>前端</h4>
+                        <p>Vue.js + Element Plus</p>
+                    </div>
+                    <div class="tech-item">
+                        <h4>数据存储</h4>
+                        <p>JSON 文件</p>
+                    </div>
+                    <div class="tech-item">
+                        <h4>模板引擎</h4>
+                        <p>Jinja2</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 项目框架图 -->
+            <div class="diagram-section">
+                <div class="diagram-title">🏗️ 项目框架图</div>
+                <div class="description">
+                    <strong>说明：</strong>展示系统的整体架构，包括前端、后端、数据存储和各个功能模块的组织结构。
+                </div>
+                <div class="mermaid">
+                    graph TB
+                        subgraph "前端层 Frontend"
+                            A["Vue.js 应用"]
+                            B["Element Plus UI"]
+                            C["Axios HTTP客户端"]
+                        end
+                        
+                        subgraph "API接口层 API Layer"
+                            D["Flask路由系统"]
+                            E["RESTful API"]
+                        end
+                        
+                        subgraph "业务逻辑层 Business Logic"
+                            F["计划管理器 PlanManager"]
+                            G["计划类 Plan"]
+                            H["提醒系统 Reminder"]
+                        end
+                        
+                        subgraph "数据存储层 Data Storage"
+                            I["JSON文件存储"]
+                            J["数据持久化"]
+                        end
+                        
+                        A --> B
+                        A --> C
+                        C --> D
+                        D --> E
+                        E --> F
+                        F --> G
+                        F --> H
+                        F --> I
+                        I --> J
+                        
+                        style A fill:#e1f5fe
+                        style D fill:#f3e5f5
+                        style F fill:#e8f5e8
+                        style I fill:#fff3e0
+                </div>
+            </div>
+
+            <!-- 系统架构图 -->
+            <div class="diagram-section">
+                <div class="diagram-title">🏢 系统架构图</div>
+                <div class="description">
+                    <strong>说明：</strong>详细展示系统的三层架构设计，包括表示层、业务逻辑层和数据访问层的组件关系。
+                </div>
+                <div class="mermaid">
+                    graph TD
+                        subgraph "表示层 Presentation Layer"
+                            UI1["计划列表界面"]
+                            UI2["添加计划界面"]
+                            UI3["编辑计划界面"]
+                            UI4["提醒管理界面"]
+                            UI5["统计报表界面"]
+                        end
+                        
+                        subgraph "业务逻辑层 Business Layer"
+                            BL1["计划管理服务"]
+                            BL2["提醒服务"]
+                            BL3["排序服务"]
+                            BL4["统计服务"]
+                            BL5["状态更新服务"]
+                        end
+                        
+                        subgraph "数据访问层 Data Access Layer"
+                            DA1["计划数据访问"]
+                            DA2["JSON文件操作"]
+                            DA3["数据验证"]
+                            DA4["数据转换"]
+                        end
+                        
+                        subgraph "数据存储层 Data Layer"
+                            DB1["plans.json"]
+                            DB2["备份文件"]
+                        end
+                        
+                        UI1 --> BL1
+                        UI2 --> BL1
+                        UI3 --> BL1
+                        UI4 --> BL2
+                        UI5 --> BL4
+                        
+                        BL1 --> DA1
+                        BL2 --> DA1
+                        BL3 --> DA1
+                        BL4 --> DA1
+                        BL5 --> DA1
+                        
+                        DA1 --> DA2
+                        DA2 --> DA3
+                        DA3 --> DA4
+                        DA4 --> DB1
+                        DA4 --> DB2
+                        
+                        style UI1 fill:#e3f2fd
+                        style BL1 fill:#e8f5e8
+                        style DA1 fill:#fff3e0
+                        style DB1 fill:#fce4ec
+                </div>
+            </div>
+
+            <!-- 核心流程图 -->
+            <div class="diagram-section">
+                <div class="diagram-title">⚡ 核心业务流程图</div>
+                <div class="description">
+                    <strong>说明：</strong>展示系统的核心业务流程，包括计划创建、查询、提醒和状态更新等关键操作的数据流向。
+                </div>
+                <div class="mermaid">
+                    flowchart TD
+                        Start([开始]) --> Input[用户输入]
+                        
+                        Input --> Choice{选择操作}
+                        
+                        Choice -->|添加计划| AddPlan[创建新计划]
+                        Choice -->|查询计划| QueryPlan[查询计划列表]
+                        Choice -->|修改计划| UpdatePlan[更新计划信息]
+                        Choice -->|删除计划| DeletePlan[删除计划]
+                        Choice -->|查看提醒| ViewReminder[查看时间提醒]
+                        
+                        AddPlan --> Validate[数据验证]
+                        Validate --> SavePlan[保存到JSON文件]
+                        SavePlan --> StatusUpdate[状态更新]
+                        
+                        QueryPlan --> SortPlan[排序处理]
+                        SortPlan --> FilterPlan[筛选处理]
+                        FilterPlan --> DisplayPlan[显示结果]
+                        
+                        UpdatePlan --> ValidateUpdate[验证更新]
+                        ValidateUpdate --> SaveUpdate[保存更新]
+                        SaveUpdate --> StatusUpdate
+                        
+                        DeletePlan --> ConfirmDelete[确认删除]
+                        ConfirmDelete --> RemovePlan[从文件移除]
+                        
+                        ViewReminder --> CheckTime[检查时间]
+                        CheckTime --> CalculatePercent[计算剩余百分比]
+                        CalculatePercent --> GenerateReminder[生成提醒]
+                        GenerateReminder --> ShowReminder[显示提醒]
+                        
+                        StatusUpdate --> CheckOverdue[检查是否超时]
+                        CheckOverdue --> UpdateStatus[更新状态标签]
+                        UpdateStatus --> DisplayResult[显示最终结果]
+                        
+                        DisplayPlan --> End([结束])
+                        DisplayResult --> End
+                        RemovePlan --> End
+                        ShowReminder --> End
+                        
+                        style Start fill:#4CAF50,color:#fff
+                        style End fill:#f44336,color:#fff
+                        style AddPlan fill:#2196F3,color:#fff
+                        style StatusUpdate fill:#FF9800,color:#fff
+                        style GenerateReminder fill:#9C27B0,color:#fff
+                </div>
+            </div>
+
+            <!-- 数据流图 -->
+            <div class="diagram-section">
+                <div class="diagram-title">🔄 数据流图</div>
+                <div class="description">
+                    <strong>说明：</strong>展示系统内部的数据流动过程，从用户输入到数据存储再到结果展示的完整数据路径。
+                </div>
+                <div class="mermaid">
+                    sequenceDiagram
+                        participant U as 用户
+                        participant F as 前端Vue
+                        participant A as Flask API
+                        participant M as 计划管理器
+                        participant J as JSON存储
+                        
+                        U->>F: 输入计划信息
+                        F->>F: 表单验证
+                        F->>A: POST /api/plans
+                        A->>M: 创建计划对象
+                        M->>M: 业务逻辑处理
+                        M->>J: 写入JSON文件
+                        J-->>M: 返回结果
+                        M-->>A: 返回响应
+                        A-->>F: 返回成功/失败
+                        F-->>U: 显示结果
+                        
+                        Note over M: 定时任务检查提醒
+                        M->>M: 检查计划时间
+                        M->>M: 计算剩余百分比
+                        M->>F: 发送提醒数据
+                        F->>U: 显示弹窗提醒
+                        
+                        U->>F: 请求计划列表
+                        F->>A: GET /api/plans
+                        A->>M: 获取所有计划
+                        M->>J: 读取JSON文件
+                        J-->>M: 返回计划数据
+                        M->>M: 排序和筛选
+                        M-->>A: 返回处理结果
+                        A-->>F: 返回计划列表
+                        F->>F: Vue渲染界面
+                        F-->>U: 显示计划列表
+                </div>
+            </div>
+
+            <!-- 模块关系图 -->
+            <div class="diagram-section">
+                <div class="diagram-title">🔗 模块关系图</div>
+                <div class="description">
+                    <strong>说明：</strong>展示系统中各个模块之间的依赖关系和交互方式，包括核心模块和辅助模块的组织结构。
+                </div>
+                <div class="mermaid">
+                    graph LR
+                        subgraph "核心模块 Core Modules"
+                            CM1["Plan类"]
+                            CM2["PlanManager类"]
+                            CM3["Flask应用"]
+                        end
+                        
+                        subgraph "功能模块 Feature Modules"
+                            FM1["计划CRUD"]
+                            FM2["排序功能"]
+                            FM3["筛选功能"]
+                            FM4["提醒功能"]
+                            FM5["统计功能"]
+                        end
+                        
+                        subgraph "辅助模块 Helper Modules"
+                            HM1["时间处理"]
+                            HM2["数据验证"]
+                            HM3["JSON操作"]
+                            HM4["错误处理"]
+                        end
+                        
+                        subgraph "界面模块 UI Modules"
+                            UM1["Vue组件"]
+                            UM2["Element Plus"]
+                            UM3["样式CSS"]
+                        end
+                        
+                        CM1 --> CM2
+                        CM2 --> CM3
+                        CM3 --> FM1
+                        CM2 --> FM2
+                        CM2 --> FM3
+                        CM2 --> FM4
+                        CM2 --> FM5
+                        
+                        FM1 --> HM2
+                        FM2 --> HM1
+                        FM3 --> HM2
+                        FM4 --> HM1
+                        FM5 --> HM3
+                        
+                        CM3 --> UM1
+                        UM1 --> UM2
+                        UM2 --> UM3
+                        
+                        HM2 --> HM4
+                        HM3 --> HM4
+                        
+                        style CM1 fill:#ffebee
+                        style CM2 fill:#e8f5e8
+                        style CM3 fill:#e3f2fd
+                        style FM1 fill:#fff3e0
+                        style UM1 fill:#f3e5f5
+                </div>
+            </div>
+
+            <!-- 状态转换图 -->
+            <div class="diagram-section">
+                <div class="diagram-title">🔄 计划状态转换图</div>
+                <div class="description">
+                    <strong>说明：</strong>展示计划在不同状态之间的转换规则和触发条件，包括自动状态更新和手动状态变更。
+                </div>
+                <div class="mermaid">
+                    stateDiagram-v2
+                        [*] --> 未开始: 创建计划
+                        未开始 --> 进行中: 当前时间>开始时间
+                        进行中 --> 已完成: 手动标记完成
+                        进行中 --> 已超时: 当前时间>截止时间
+                        未开始 --> 已超时: 当前时间>截止时间
+                        
+                        已完成 --> [*]: 删除计划
+                        已超时 --> 已完成: 手动标记完成
+                        
+                        state 进行中 {
+                            [*] --> 正常进行
+                            正常进行 --> 即将到期: 剩余时间<提醒阈值
+                            即将到期 --> 正常进行: 延长时间
+                        }
+                        
+                        state 已超时 {
+                            [*] --> 轻度超时
+                            轻度超时 --> 严重超时: 超时时间过长
+                        }
+                        
+                        note right of 进行中 : 自动检查时间状态
+                        note right of 已超时 : 需要立即处理
+                </div>
+            </div>
+
+            <!-- 文件结构图 -->
+            <div class="diagram-section">
+                <div class="diagram-title">📁 项目文件结构图</div>
+                <div class="description">
+                    <strong>说明：</strong>展示项目的文件组织结构，包括主要目录和关键文件的层次关系。
+                </div>
+                <div class="mermaid">
+                    graph TD
+                        Root["个人计划管理系统/"]
+                        
+                        Root --> Backend["backend/"]
+                        Root --> Static["static/"]
+                        Root --> App["app.py"]
+                        Root --> Plans["plans.json"]
+                        Root --> Run["run.py"]
+                        
+                        Backend --> PlanPy["plan.py"]
+                        Backend --> Manager["plan_manager.py"]
+                        Backend --> Init["__init__.py"]
+                        
+                        Static --> CSS["css/"]
+                        Static --> JS["js/"]
+                        Static --> Templates["templates/"]
+                        
+                        CSS --> Style["style.css"]
+                        JS --> Script["script.js"]
+                        Templates --> Index["index.html"]
+                        Templates --> VueIndex["vue_index.html"]
+                        
+                        style Root fill:#4CAF50,color:#fff
+                        style Backend fill:#2196F3,color:#fff
+                        style Static fill:#FF9800,color:#fff
+                        style App fill:#9C27B0,color:#fff
+                        style Plans fill:#f44336,color:#fff
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化 Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            themeVariables: {
+                // 设置白色背景
+                background: '#ffffff',
+                mainBkg: '#ffffff',
+                secondBkg: '#f8f9fa',
+                tertiaryColor: '#f1f3f4',
+                // 节点颜色配置
+                primaryColor: '#4CAF50',
+                primaryTextColor: '#333333',
+                primaryBorderColor: '#4CAF50',
+                lineColor: '#666666',
+                // 状态图颜色
+                cScale0: '#4CAF50',
+                cScale1: '#2196F3',
+                cScale2: '#FF9800',
+                cScale3: '#9C27B0',
+                cScale4: '#f44336',
+                cScale5: '#607D8B'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                useMaxWidth: true,
+                wrap: true
+            },
+            gantt: {
+                useMaxWidth: true
+            }
+        });
+
+        // 添加图表交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const mermaidElements = document.querySelectorAll('.mermaid');
+            mermaidElements.forEach(element => {
+                element.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.02)';
+                    this.style.transition = 'transform 0.3s ease';
+                });
+                
+                element.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
